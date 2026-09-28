@@ -17,6 +17,12 @@ import { ROUTE4_STOPS } from "./route4";
  */
 export type Route = {
   id: string;
+  /**
+   * Identificador corto y estable que viaja en la URL: una "pagina" por
+   * tournee (?t=136). El QR del carnet de tournee apunta a este slug, asi que
+   * NO se cambia una vez impreso un carnet.
+   */
+  slug: string;
   name: string;
   stops: RouteStop[];
 };
@@ -24,21 +30,25 @@ export type Route = {
 export const ROUTES: Route[] = [
   {
     id: "moleson-montsalvens",
+    slug: "moleson",
     name: "Moléson → Montsalvens",
     stops: ROUTE_STOPS,
   },
   {
     id: "ruta-2",
+    slug: "136",
     name: "Tournée 136",
     stops: ROUTE2_STOPS,
   },
   {
     id: "ruta-3",
+    slug: "112",
     name: "Tournée 112",
     stops: ROUTE3_STOPS,
   },
   {
     id: "ruta-4",
+    slug: "119",
     name: "Tournée 119",
     stops: ROUTE4_STOPS,
   },

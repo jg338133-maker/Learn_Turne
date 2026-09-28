@@ -23,6 +23,7 @@ import PracticeScreen from "./src/components/PracticeScreen";
 import LoadingScreen from "./src/components/LoadingScreen";
 import { useLocation } from "./src/hooks/useLocation";
 import { ROUTES } from "./src/data/routes";
+import { readRouteFromUrl, writeRouteToUrl } from "./src/utils/routeUrl";
 import { OrganizationProfile, PackageStop, RouteStop } from "./src/types";
 import { haversineDistance, formatDistance } from "./src/utils/distance";
 import {
@@ -50,8 +51,15 @@ type ScreenMode = "map" | "organization" | "practice" | "loading";
 export default function App() {
   const { coords, accuracy, permissionGranted, errorMsg } = useLocation();
 
+  // Tournee pedida en la URL (?t=136). El carnet de tournee lleva un QR con su
+  // propia direccion, asi que si la URL nombra una tournee, esa manda: no la
+  // pisamos con la que quedo guardada de la ultima vez.
+  const urlRouteId = useRef<string | null>(readRouteFromUrl()).current;
+
   // Recorrido activo (Ruta 1/2/3). Sus paradas alimentan toda la interfaz.
-  const [selectedRouteId, setSelectedRouteId] = useState<string>(ROUTES[0].id);
+  const [selectedRouteId, setSelectedRouteId] = useState<string>(
+    urlRouteId ?? ROUTES[0].id
+  );
   const activeRoute =
     ROUTES.find((r) => r.id === selectedRouteId) ?? ROUTES[0];
   const stops = activeRoute.stops;
@@ -72,9 +80,13 @@ export default function App() {
   const [bootLoaded, setBootLoaded] = useState(false);
   const [packagesReady, setPackagesReady] = useState(false);
 
-  // Al abrir: recuperar qué ruta estaba seleccionada.
+  // Al abrir: recuperar qué ruta estaba seleccionada (salvo que la URL manda).
   useEffect(() => {
     (async () => {
+      if (urlRouteId) {
+        setBootLoaded(true);
+        return;
+      }
       try {
         const rid = await AsyncStorage.getItem(SELECTED_ROUTE_KEY);
         if (rid && ROUTES.some((r) => r.id === rid)) setSelectedRouteId(rid);
@@ -127,10 +139,12 @@ export default function App() {
     return () => { cancelled = true; };
   }, [activeRoute.id, activeRoute.stops, bootLoaded]);
 
-  // Guardar la ruta seleccionada.
+  // Guardar la ruta seleccionada y reflejarla en la URL (una pagina por
+  // tournee, para poder compartir o imprimir el enlace exacto).
   useEffect(() => {
     if (!bootLoaded) return;
     AsyncStorage.setItem(SELECTED_ROUTE_KEY, selectedRouteId).catch(() => {});
+    writeRouteToUrl(selectedRouteId);
   }, [selectedRouteId, bootLoaded]);
 
   // Guardar los paquetes de la ruta activa cuando cambian (ya cargados).
