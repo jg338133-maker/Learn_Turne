@@ -31,7 +31,7 @@ export const ROUTES: Route[] = [
   {
     id: "moleson-montsalvens",
     slug: "moleson",
-    name: "Moléson → Montsalvens",
+    name: "Tournée 135",
     stops: ROUTE_STOPS,
   },
   {

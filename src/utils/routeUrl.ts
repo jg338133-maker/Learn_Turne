@@ -10,7 +10,7 @@ import { ROUTES } from "../data/routes";
  *   .../Learn_Turne/3d/?t=136     → Tournée 136
  *   .../Learn_Turne/3d/?t=112     → Tournée 112
  *   .../Learn_Turne/3d/?t=119     → Tournée 119
- *   .../Learn_Turne/3d/?t=moleson → Moléson → Montsalvens
+ *   .../Learn_Turne/3d/?t=moleson → Tournée 135
  *
  * En web la URL manda sobre lo que hubiera guardado el móvil. En nativo (iOS /
  * Android) no hay `window`, así que todo esto son operaciones nulas.
